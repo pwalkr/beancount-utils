@@ -1,3 +1,4 @@
+import beancount_utils.importers.adp_pdf
 import beancount_utils.importers.bofa_pdf
 import beancount_utils.importers.chase_pdf
 import beancount_utils.importers.cigna_csv_claims
