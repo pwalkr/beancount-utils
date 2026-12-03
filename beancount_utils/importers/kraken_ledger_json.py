@@ -86,8 +86,9 @@ class Importer(beangulp.Importer):
         ledger = group[0]
         asset = ledger['asset']
         account = self.get_asset_account(asset)
-        amount = Amount(Decimal(ledger['amount']), asset)
         fee = Amount(Decimal(ledger['fee']), asset)
+        # Kraken's amount excludes the fee; the balance drops by amount - fee.
+        amount = Amount(Decimal(ledger['amount']) - fee.number, asset)
         narration = f"Withdrawal {asset}"
 
         postings = [
