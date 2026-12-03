@@ -80,10 +80,8 @@ def yield_context(existing, entries, account, start=None, end=None):
         end = max(dates) if end is None else end
     for entry in data.filter_txns(existing):
         if start <= entry.date <= end:
-            for posting in entry.postings:
-                if posting.account == account:
-                    yield clone_transaction(entry)
-                    break
+            if any(in_account(posting.account, account) for posting in entry.postings):
+                yield clone_transaction(entry)
 
 
 def mark_duplicate_entries(entries, context, account, window=datetime.timedelta(days=2), id_key=None):
@@ -182,8 +180,13 @@ def wrap_postings(entries, account, id_key=None):
     return [
         PostingWrapper(posting, entry, id_key)
         for entry in data.filter_txns(entries)
-        for posting in entry.postings if posting.account.startswith(account)
+        for posting in entry.postings if in_account(posting.account, account)
     ]
+
+
+def in_account(name, account):
+    """True if name is account or one of its sub-accounts."""
+    return name == account or name.startswith(account + ':')
 
 
 def inferred_units(entry):

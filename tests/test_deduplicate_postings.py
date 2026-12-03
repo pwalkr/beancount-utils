@@ -183,3 +183,15 @@ def test_out_of_place_reports_entry_with_one_stray_posting():
                                start=BASE_DATE, end=BASE_DATE + datetime.timedelta(days=6))
     assert len(out) == 1
     assert [p.flag for p in out[0].postings] == [None, "!"]
+
+
+@pytest.mark.parametrize("ledger_account, flagged", [
+    pytest.param(ACCOUNT + ":Sub", True, id="sub-account"),
+    pytest.param(ACCOUNT + "Other", False, id="sibling-with-shared-prefix"),
+])
+def test_out_of_place_covers_sub_accounts(ledger_account, flagged):
+    """Importers like Kraken post to per-asset sub-accounts of the account they pass."""
+    incoming = [make_txn("-5", account=ACCOUNT + ":Sub"), make_txn("-6", days=4, account=ACCOUNT + ":Sub")]
+    extra = make_txn("-9", days=2, account=ledger_account)
+    out = extract_out_of_place([extra], incoming, ACCOUNT)
+    assert bool(out) is flagged
